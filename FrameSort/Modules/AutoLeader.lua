@@ -88,7 +88,6 @@ function M:Run()
     -- only run in the waiting room
     -- unfortunately this event fires too early for us to run our promote leader code
     -- as the group hasn't yet formed when this even fires
-    -- https://warcraft.wiki.gg/wiki/API_C_PvP.GetActiveMatchState
     if wow.C_PvP.GetActiveMatchState() ~= wow.Enum.PvPMatchState.StartUp then
         return
     end

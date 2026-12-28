@@ -36,7 +36,6 @@ end
 
 local function FrameSortKey(frame, unitsToIndex)
     -- not sure why sometimes we get null arguments here, but it does happen on very rare occasions
-    -- https://github.com/Verubato/framesort/issues/33
     if not frame then
         return 1e9, nil
     end

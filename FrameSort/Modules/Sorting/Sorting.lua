@@ -58,12 +58,44 @@ function M:Run(provider)
     end
 end
 
+---Probes whether restricted closures can be compiled from addon code.
+---Some hybrid 5.4.8 clients reject closure factories from insecure code, which
+---makes SecureHandler Execute-based sorting impossible to initialise.
+local function SecureSortingUsable()
+    -- This hybrid 5.4.8 client refuses restricted closures from insecure code.
+    local version = GetBuildInfo and GetBuildInfo()
+    if version and tostring(version):match("^5%.") then
+        return false
+    end
+    local probe = wow.CreateFrame("Frame", nil, wow.UIParent, "SecureHandlerStateTemplate")
+    if not probe or not probe.Execute then
+        return false
+    end
+    local ok = pcall(probe.Execute, probe, "local probe = 1")
+    pcall(probe.Hide, probe)
+    return ok
+end
+
 ---Initialises the module.
 function M:Init()
     if addon.DB.Options.Sorting.Method == fsConfig.SortingMethod.Secure then
-        M.Secure:Init()
-        fsLog:Debug("Initialised the secure sorting module.")
-    else
-        fsLog:Debug("Initialised the traditional sorting module.")
+        local secureOk = false
+        if SecureSortingUsable() then
+            local ok, err = pcall(M.Secure.Init, M.Secure)
+            if ok then
+                secureOk = true
+            else
+                fsLog:Error("Secure sorting failed to initialise: %s.", tostring(err))
+            end
+        end
+        if secureOk then
+            fsLog:Debug("Initialised the secure sorting module.")
+            return
+        end
+        -- Fall back to the original out-of-combat sort so the addon keeps
+        -- working when secure snippets are unavailable on this client.
+        addon.DB.Options.Sorting.Method = fsConfig.SortingMethod.Traditional
+        fsLog:Warning("Secure sorting is unavailable on this client, using traditional sorting.")
     end
+    fsLog:Debug("Initialised the traditional sorting module.")
 end

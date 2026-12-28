@@ -56,10 +56,6 @@ function M:Build(parent)
             Description = L["Get the frame number of a unit."],
             Text = [[/dump FrameSortApi.v3.Frame:FrameNumberForUnit("arena1")]],
         },
-        {
-            Description = L["View a full listing of all API methods on GitHub."],
-            Text = [[https://github.com/Verubato/framesort/tree/main/src/Api]],
-        },
     }
 
     local padding = 10

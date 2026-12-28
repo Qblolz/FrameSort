@@ -323,7 +323,7 @@ function M:Containers()
 
             -- cata has an annoying taint issue that we have to workaround
             -- where calling GetWidth() or GetHeight() on CompactRaidFrameContainer taints raid frames
-            -- see https://github.com/Stanzilla/WoWUIBugs/issues/596 and https://github.com/Verubato/framesort/issues/38
+            -- see  and
             -- other expansions don't have this problem
             assert(taintWorkaround)
 

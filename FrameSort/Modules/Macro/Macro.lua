@@ -14,7 +14,7 @@ local eventFrame = nil
 local isFsMacroCache = {}
 ---@class MacroModule: IInitialise
 local M = addon.Modules.Macro
--- wow has 150 macro slots according to https://warcraft.wiki.gg/wiki/API_GetMacroInfo
+-- wow has 150 macro slots according to
 M.MaxMacros = 150
 
 local function FilterPets(units)

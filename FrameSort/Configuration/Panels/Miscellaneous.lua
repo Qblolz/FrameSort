@@ -31,8 +31,11 @@ function M:Build(parent)
     title:SetPoint("TOPLEFT", verticalSpacing, -verticalSpacing)
     title:SetText(L["Miscellaneous"])
 
-    local intro = L["Various tweaks you can apply."]
-    fsConfig:TextLine(intro, panel, title, nil, -verticalSpacing)
+    local intro = {
+        L["Various tweaks you can apply."],
+        "|cff808080Sirus Reborn adaptation: Qb (qblolz)|r",
+    }
+    fsConfig:TextBlock(intro, panel, title)
 
     local settings = {
         {

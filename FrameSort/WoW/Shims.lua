@@ -145,27 +145,19 @@ wow.issecretvalue = wow.issecretvalue or function()
 end
 
 wow.GetAddOnEnableState = function(name, character)
-    -- in wotlk private 3.4.3 C_AddOns exists but C_AddOns.GetAddOnEnableState doesn't
-    if wow.C_AddOns and wow.C_AddOns.GetAddOnEnableState then
-        return C_AddOns.GetAddOnEnableState(name, character)
-    end
-
-    if GetAddOnEnableState then
-        -- argument order is reversed
-        return GetAddOnEnableState(character, name)
-    end
-
-    local getAddonInfo = C_AddOns and C_AddOns.GetAddOnInfo or GetAddOnInfo
-
+    -- This client keeps the classic GetAddOnInfo(name) API; C_AddOns only has
+    -- four helper functions and the global GetAddOnEnableState expects a
+    -- character name plus a numeric addon index (not an addon name).
+    local getAddonInfo = C_AddOns and C_AddOns.GetAddOnInfo or _G.GetAddOnInfo
     if not getAddonInfo then
         return 0
     end
-
-    local _, _, _, loadable, reason, _, _ = getAddonInfo(name)
-
-    if loadable and not reason then
-        return 1
-    else
+    local ok, _, _, _, enabled, loadable = pcall(getAddonInfo, name)
+    if not ok then
         return 0
     end
+    if enabled ~= nil and enabled ~= false and enabled ~= 0 and loadable ~= false then
+        return 2
+    end
+    return 0
 end

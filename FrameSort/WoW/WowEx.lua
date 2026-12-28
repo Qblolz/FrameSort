@@ -247,7 +247,7 @@ M.UnitGUIDSafe = function(unit)
 end
 
 M.IsAddOnEnabled = function(addonName)
-    return wow.GetAddOnEnableState(addonName, wow.UnitName("player")) == 2
+    return wow.GetAddOnEnableState(addonName) == 2
 end
 
 ---Returns the current expansion name and build version.

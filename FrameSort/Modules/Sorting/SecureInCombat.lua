@@ -2331,7 +2331,6 @@ function M:Init()
         ]]
     )
 
-    -- https://www.wowinterface.com/forums/showthread.php?t=58697
     -- this attribute driver is used for delaying the sorting function
     -- the actual conditional value doesn't really matter
     -- we'll change the value of this to "ignore" from group header events

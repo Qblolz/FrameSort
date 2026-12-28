@@ -12,31 +12,41 @@ local LibStub = LibStub
 fsConfig.VerticalSpacing = 12
 fsConfig.HorizontalSpacing = 50
 fsConfig.TextMaxWidth = 600
-fsConfig.DiscordUrl = "https://discord.gg/bF3XkyuU3E"
 
 local function AddCategory(panel)
-    if wow.Settings then
-        local category = wow.Settings.RegisterCanvasLayoutCategory(panel, panel.name)
-        wow.Settings.RegisterAddOnCategory(category)
+    -- The client's Settings backend can be broken (SettingsInbound nil); fail softly.
+    if wow.Settings and wow.Settings.RegisterCanvasLayoutCategory then
+        local ok, category = pcall(wow.Settings.RegisterCanvasLayoutCategory, panel, panel.name)
+        if ok and category then
+            pcall(wow.Settings.RegisterAddOnCategory, category)
 
-        return category
-    elseif wow.InterfaceOptions_AddCategory then
-        wow.InterfaceOptions_AddCategory(panel)
-
-        return panel
-    else
-        fsLog:Critical("Unable to add options category.")
+            return category
+        end
     end
+    if wow.InterfaceOptions_AddCategory then
+        local ok = pcall(wow.InterfaceOptions_AddCategory, panel)
+        if ok then
+            return panel
+        end
+    end
+
+    fsLog:Critical("Unable to add options category.")
 
     return nil
 end
 
 local function AddSubCategory(parentCategory, panel)
-    if wow.Settings then
-        assert(parentCategory)
-        wow.Settings.RegisterCanvasLayoutSubcategory(parentCategory, panel, panel.name)
-    elseif wow.InterfaceOptions_AddCategory then
-        wow.InterfaceOptions_AddCategory(panel)
+    if wow.Settings and wow.Settings.RegisterCanvasLayoutSubcategory then
+        if not parentCategory then
+            return
+        end
+        local ok = pcall(wow.Settings.RegisterCanvasLayoutSubcategory, parentCategory, panel, panel.name)
+        if ok then
+            return
+        end
+    end
+    if wow.InterfaceOptions_AddCategory then
+        pcall(wow.InterfaceOptions_AddCategory, panel)
     else
         fsLog:Critical("Unable to add options sub category.")
     end
@@ -206,6 +216,11 @@ function fsConfig:Init()
     local category = AddCategory(panel)
 
     if not category then
+        SLASH_FRAMESORT1 = "/fs"
+        SLASH_FRAMESORT2 = "/framesort"
+        wow.SlashCmdList.FRAMESORT = function()
+            print("|cFF00FF00FrameSort:|r options are unavailable (Blizzard Settings is not working on this client).")
+        end
         return
     end
 
@@ -226,7 +241,6 @@ function fsConfig:Init()
     local api = panels.Api:Build(panel)
     local health = panels.Health:Build(panel)
     local locale = panels.Locale:Build(panel)
-    local discord = panels.Discord:Build(panel)
     local log = panels.Log:Build(panel)
 
     AddSubCategory(category, specOrdering)
@@ -250,7 +264,6 @@ function fsConfig:Init()
     AddSubCategory(category, addons)
     AddSubCategory(category, health)
     AddSubCategory(category, api)
-    AddSubCategory(category, discord)
     AddSubCategory(category, locale)
     AddSubCategory(category, log)
 
@@ -258,19 +271,19 @@ function fsConfig:Init()
     SLASH_FRAMESORT2 = "/framesort"
 
     wow.SlashCmdList.FRAMESORT = function()
-        if wow.Settings then
-            assert(category)
-
-            if not wow.InCombatLockdown() or capabilities.CanOpenOptionsDuringCombat() then
-                wow.Settings.OpenToCategory(category:GetID())
-            else
-                fsLog:NotifyCombatLockdown()
-            end
-        elseif wow.InterfaceOptionsFrame_OpenToCategory then
+        if wow.InCombatLockdown() and not capabilities.CanOpenOptionsDuringCombat() then
+            fsLog:NotifyCombatLockdown()
+            return
+        end
+        local ok = false
+        if wow.Settings and category.GetID then
+            ok = pcall(wow.Settings.OpenToCategory, category:GetID())
+        end
+        if not ok and wow.InterfaceOptionsFrame_OpenToCategory then
             -- workaround the classic bug where the first call opens the Game interface
             -- and a second call is required
-            wow.InterfaceOptionsFrame_OpenToCategory(panel)
-            wow.InterfaceOptionsFrame_OpenToCategory(panel)
+            pcall(wow.InterfaceOptionsFrame_OpenToCategory, panel)
+            pcall(wow.InterfaceOptionsFrame_OpenToCategory, panel)
         end
     end
 end
