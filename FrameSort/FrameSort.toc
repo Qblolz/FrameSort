@@ -14,5 +14,6 @@
 ## SavedVariables: FrameSortDB
 ## IconTexture: Interface\AddOns\FrameSort\Media\icon.blp
 ## OptionalDeps: BattleGroundEnemies, Cell, ElvUI, Gladdy, Gladius, GladiusEx, Grid2, ShadowedUnitFrames
+## X-Sirus-Update: https://github.com/Qblolz/FrameSort/tree/sirus_reborn/FrameSort
 
 Load.xml
