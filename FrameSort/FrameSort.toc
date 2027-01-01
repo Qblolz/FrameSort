@@ -1,4 +1,5 @@
 ## Interface: 50400
+## X-SIRUS-VERSION: 1
 ## Title: FrameSort
 ## Notes: Places the player frame at the top/middle/bottom (configurable) of party/raid frames.
 ## Notes-esES: Coloca el marco del jugador en la parte superior/media/inferior (configurable) de los marcos de grupo/raid.
